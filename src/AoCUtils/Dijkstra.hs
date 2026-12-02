@@ -2,7 +2,6 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 
 module AoCUtils.Dijkstra (
-  PredMap,
   dijkstraFull,
   dijkstraTarget
 ) where
@@ -10,15 +9,15 @@ module AoCUtils.Dijkstra (
 import           Data.Foldable (find)
 import           Data.Heap     (Entry (Entry), Heap, viewMin)
 import qualified Data.Heap     as Heap
-import           Data.Map      (Map)
-import qualified Data.Map      as Map
 import           Data.Set      (Set)
 import qualified Data.Set      as Set
 import           Prelude       hiding (pred)
-
-type PredMap a = Map a ([a], Int)
+import qualified AoCUtils.Generics.Map as Map
+import           AoCUtils.Generics.Map  (IsMap)
 
 data DijkstraCost a = DC [a] Int
+
+type PredMap m a = m ([a], Int)
 
 instance Eq (DijkstraCost a) where
   (==) :: DijkstraCost a -> DijkstraCost a -> Bool
@@ -32,16 +31,16 @@ type DijkstraEntry a = Entry (DijkstraCost a) a
 
 type DijkstraHeap a = Heap (DijkstraEntry a)
 
-dijkstraFull :: Ord a => (a -> [(a, Int)]) -> a -> PredMap a
+dijkstraFull :: (Ord a, IsMap m a) => (a -> [(a, Int)]) -> a -> PredMap m a
 dijkstraFull neighborsOf start =
   dijkstraFull' neighborsOf (Heap.singleton (Entry (DC [] 0) start))
     Set.empty Map.empty
 
-dijkstraFull' :: forall a. Ord a => (a -> [(a, Int)]) ->
-  DijkstraHeap a -> Set a -> PredMap a -> PredMap a
+dijkstraFull' :: forall a m. (Ord a, IsMap m a) => (a -> [(a, Int)]) ->
+  DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
 dijkstraFull' neighborsOf = go
   where
-    go :: DijkstraHeap a -> Set a -> PredMap a -> PredMap a
+    go :: DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
     go frontier expanded predMap = case viewMin frontier of
       Nothing   -> predMap
       Just (dnode@(Entry (DC pred cost) node), frontier') -> go frontier'' expanded' predMap'
@@ -52,16 +51,16 @@ dijkstraFull' neighborsOf = go
           neighbors' = filter (\(Entry _ n) -> not $ Set.member n expanded) neighbors
           frontier'' = foldr updateFrontier frontier' neighbors'
 
-dijkstraTarget :: Ord a => (a -> [(a, Int)]) -> (a -> Bool) -> a -> PredMap a
+dijkstraTarget :: (Ord a, IsMap m a) => (a -> [(a, Int)]) -> (a -> Bool) -> a -> PredMap m a
 dijkstraTarget neighborsOf isGoal start =
   dijkstraTarget' neighborsOf isGoal
     (Heap.singleton (Entry (DC [] 0) start)) Set.empty Map.empty
 
-dijkstraTarget' :: forall a. Ord a => (a -> [(a, Int)]) -> (a -> Bool) ->
-  DijkstraHeap a -> Set a -> PredMap a -> PredMap a
+dijkstraTarget' :: forall a m. (Ord a, IsMap m a) => (a -> [(a, Int)]) -> (a -> Bool) ->
+  DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
 dijkstraTarget' neighborsOf isGoal = go
   where
-    go :: DijkstraHeap a -> Set a -> PredMap a -> PredMap a
+    go :: DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
     go frontier expanded predMap = case viewMin frontier of
       Nothing   -> error "No path to goal"
       Just (dnode@(Entry (DC pred cost) node), frontier') -> if isGoal node

@@ -1,6 +1,6 @@
 cabal-version: 1.12
 
--- This file has been generated from package.yaml by hpack version 0.37.0.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
@@ -28,6 +28,8 @@ library
       AoCUtils.Config
       AoCUtils.Days
       AoCUtils.Dijkstra
+      AoCUtils.Generics.Map
+      AoCUtils.Generics.Set
       AoCUtils.Geometry
       AoCUtils.Graphics
       AoCUtils.Graphs
