@@ -28,6 +28,7 @@ library
       AoCUtils.Config
       AoCUtils.Days
       AoCUtils.Dijkstra
+      AoCUtils.Generics.Constraints
       AoCUtils.Generics.Map
       AoCUtils.Generics.Set
       AoCUtils.Geometry

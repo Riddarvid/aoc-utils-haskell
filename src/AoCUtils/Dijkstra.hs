@@ -1,5 +1,6 @@
 {-# LANGUAGE InstanceSigs        #-}
 {-# LANGUAGE ScopedTypeVariables #-}
+{-# LANGUAGE FlexibleContexts #-}
 
 module AoCUtils.Dijkstra (
   dijkstraFull,
@@ -9,11 +10,10 @@ module AoCUtils.Dijkstra (
 import           Data.Foldable (find)
 import           Data.Heap     (Entry (Entry), Heap, viewMin)
 import qualified Data.Heap     as Heap
-import           Data.Set      (Set)
-import qualified Data.Set      as Set
 import           Prelude       hiding (pred)
 import qualified AoCUtils.Generics.Map as Map
-import           AoCUtils.Generics.Map  (IsMap)
+import qualified AoCUtils.Generics.Set as Set
+import AoCUtils.Generics.Constraints (IsMap)
 
 data DijkstraCost a = DC [a] Int
 
@@ -37,10 +37,10 @@ dijkstraFull neighborsOf start =
     Set.empty Map.empty
 
 dijkstraFull' :: forall a m. (Ord a, IsMap m a) => (a -> [(a, Int)]) ->
-  DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
+  DijkstraHeap a -> Map.KeySet m -> PredMap m a -> PredMap m a
 dijkstraFull' neighborsOf = go
   where
-    go :: DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
+    go :: DijkstraHeap a -> Map.KeySet m -> PredMap m a -> PredMap m a
     go frontier expanded predMap = case viewMin frontier of
       Nothing   -> predMap
       Just (dnode@(Entry (DC pred cost) node), frontier') -> go frontier'' expanded' predMap'
@@ -57,10 +57,10 @@ dijkstraTarget neighborsOf isGoal start =
     (Heap.singleton (Entry (DC [] 0) start)) Set.empty Map.empty
 
 dijkstraTarget' :: forall a m. (Ord a, IsMap m a) => (a -> [(a, Int)]) -> (a -> Bool) ->
-  DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
+  DijkstraHeap a -> Map.KeySet m -> PredMap m a -> PredMap m a
 dijkstraTarget' neighborsOf isGoal = go
   where
-    go :: DijkstraHeap a -> Set a -> PredMap m a -> PredMap m a
+    go :: DijkstraHeap a -> Map.KeySet m -> PredMap m a -> PredMap m a
     go frontier expanded predMap = case viewMin frontier of
       Nothing   -> error "No path to goal"
       Just (dnode@(Entry (DC pred cost) node), frontier') -> if isGoal node
