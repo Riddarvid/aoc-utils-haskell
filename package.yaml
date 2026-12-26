@@ -32,6 +32,7 @@ dependencies:
   - regex-pcre
   - filepath
   - heaps
+  - psqueues
 
 ghc-options:
   - -Wall

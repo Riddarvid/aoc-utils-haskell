@@ -25,6 +25,7 @@ source-repository head
 
 library
   exposed-modules:
+      AoCUtils.AStar
       AoCUtils.Config
       AoCUtils.Days
       AoCUtils.Dijkstra
@@ -55,6 +56,7 @@ library
     , mtl
     , optparse-applicative
     , parsec
+    , psqueues
     , regex-pcre
     , time
     , unordered-containers
