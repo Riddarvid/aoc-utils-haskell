@@ -20,8 +20,8 @@ type AStarState a = (PredMap a, AStarHeap a)
 
 type ShortestPath a = NonEmpty (a, Int)
 
-aStar :: (Ord a) => a -> (a -> [(a, Int)]) -> (a -> Bool) -> (a -> Int) -> Maybe (ShortestPath a)
-aStar start neighbors isGoal heuristic = aStar' neighbors isGoal heuristic startState
+aStar :: (Ord a) => (a -> [(a, Int)]) -> (a -> Bool) -> (a -> Int) -> a -> Maybe (ShortestPath a)
+aStar neighbors isGoal heuristic start = aStar' neighbors isGoal heuristic startState
   where
     startState = mkStartState heuristic start
 
